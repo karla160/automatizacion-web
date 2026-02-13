@@ -1,3 +1,4 @@
+@compra
 Feature: Flujo de compra E2E en SauceDemo
 
   Scenario: Compra exitosa de dos productos

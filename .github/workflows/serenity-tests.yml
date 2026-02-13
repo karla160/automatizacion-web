@@ -1,0 +1,50 @@
+name: Serenity UI Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_tag:
+        description: 'Tag del escenario a ejecutar (ej: @compra)'
+        required: true
+        default: '@compra'
+        type: string
+
+jobs:
+  serenity-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Setup Firefox
+        uses: browser-actions/setup-firefox@v1
+
+      - name: Show Firefox version
+        run: firefox --version
+
+      - name: Run Serenity Tests (Firefox)
+        run: |
+          set -e
+          TAG="${{ github.event.inputs.test_tag }}"
+          echo "Ejecutando pruebas en Firefox con tag ${TAG}"
+          mvn -B clean verify \
+            -Dcucumber.filter.tags="${TAG}" \
+            -Dwebdriver.driver=firefox \
+            -Dheadless.mode=true
+
+      - name: Upload Serenity Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: serenity-report
+          path: |
+            target/site/serenity
+            target/serenity

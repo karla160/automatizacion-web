@@ -25,4 +25,4 @@ Prueba funcional automatizada (E2E) del flujo de compra en https://www.saucedemo
 Desde la raíz del proyecto:
 
 ```bash
-mvn clean verify
+mvn clean verify -Dcucumber.filter.tags="@compra"
